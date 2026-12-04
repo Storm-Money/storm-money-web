@@ -878,3 +878,35 @@ same files are what the host serves, with the deployed indexer as the
 leaderboard source. The host's domain isn't recorded in this repo, so the
 post-merge check is to open that domain and confirm the round plan
 renders -- a check this pass cannot do from here.
+
+## In-game focus pass — 2026-12-04
+
+Problem, measured: on a 390px phone, a returning player's "Play round"
+button sat ~1,440px down the page — under the full title hero, the
+already-finished onboarding intro, a 2-column stat grid, and nine
+milestone badges. A freshly joined player was worse off: collapsing the
+setup steps left them scrolled into the leaderboard copy, Play button
+~500px *above* the viewport.
+
+Each change was made alone, then screenshotted at 390px and 1280px with
+Playwright (system Chrome) and measured before the next one:
+
+| change | Play button bottom, 390px (fold = 844) |
+|---|---|
+| baseline | ~1,440 |
+| A. hero compacts + onboarding intro hides once `#gamePanel` is shown (CSS `:has()`, no new JS state) | 1,071 |
+| B. round planner moved directly under the stats; milestones below the actions (markup order only, IDs unchanged) | 877 |
+| C. 3-column stat grid on phones (no tile overflows — checked per tile) | **774** |
+| D. 1280px: six stats in one row (auto-fit left "Insured" orphaned on its own row) | 522 (desktop) |
+| G. fresh join scrolls the game panel into view (respects reduced motion) | 424 (was −505) |
+
+F. The planner's mid-round button read "Finish round · 0 txs" and was
+enabled with nothing chosen — a click signed nothing. Now disabled and
+labelled "Pick an action above" until an action is chosen; verified
+0 → 1 → deselect toggles correctly.
+
+Verified live, real testnet, no mocks: a planned round through the new
+layout (Storm roll, no assets: 10 + 8 − 5 = 13, + 3 hustle = 16 — matched
+on-chain), and a full fresh generate → fund → join run landing on the
+planner. Zero page errors in every run. Landing page (pre-join)
+measurements unchanged: hero 411px, onboarding visible.
