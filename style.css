@@ -575,3 +575,39 @@ button.fin-btn { font-size: 0.82rem; opacity: 0.88; }
   .card { padding: 16px; }
   .key-label { width: auto; }
 }
+
+/* ---------- in-game focus ----------
+   Once a player has joined, the title-screen hero and the onboarding intro
+   are history: they pushed the one thing a returning player came to do
+   (play the next round) nearly two phone screens down. Driven by the same
+   real state the script already sets (#gamePanel un-hidden after a
+   confirmed join or restored session), so there's no second flag to drift. */
+body:has(#gamePanel:not([hidden])) .hero { padding: 14px 18px; gap: 6px; }
+body:has(#gamePanel:not([hidden])) .hero .tagline,
+body:has(#gamePanel:not([hidden])) .hero .hero-facts,
+body:has(#gamePanel:not([hidden])) .hero-bolt-mark,
+body:has(#gamePanel:not([hidden])) .onboard-intro { display: none; }
+body:has(#gamePanel:not([hidden])) .page-head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+body:has(#gamePanel:not([hidden])) h1 { font-size: 1.25rem; }
+body:has(#gamePanel:not([hidden])) .page-head .row { margin-left: auto; margin-top: 0 !important; }
+
+/* Phones: six player stats in three columns, not two — one row shorter, so
+   the round planner (the reason a player is here) lands above the fold. */
+@media (max-width: 480px) {
+  #statusGrid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #statusGrid .tile { padding: 10px; min-width: 0; }
+  #statusGrid .tile .label { letter-spacing: 0.02em; font-size: 0.6rem; }
+  #statusGrid .tile:nth-child(1) .value,
+  #statusGrid .tile:nth-child(2) .value { font-size: 1.35rem; }
+  #statusGrid .tile .value { font-size: 1.15rem; }
+}
+
+/* Wide screens: all six player stats in one row. auto-fit gave 5 + an
+   orphaned "Insured" tile at the common ~700px card width. */
+@media (min-width: 641px) {
+  #statusGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  #statusGrid .tile { padding: 12px; }
+}
+/* The milestone shelf now sits between the actions and the tx log; give
+   it room so it doesn't read as part of either. */
+#gamePanel #achvShelf { margin: 14px 0 6px; }

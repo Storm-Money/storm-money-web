@@ -765,7 +765,7 @@ function renderRoundPlan(state) {
     </div>
     <div class="plan-chips">${chips}</div>
     <div class="row">
-      <button type="button" class="primary action-btn play-round-btn" id="btnPlayRound"${busy ? " disabled" : ""}>▶ ${verb} · ${stepCount} tx${stepCount === 1 ? "" : "s"}</button>
+      <button type="button" class="primary action-btn play-round-btn" id="btnPlayRound"${busy || stepCount === 0 ? " disabled" : ""}>${stepCount === 0 ? "Pick an action above" : `▶ ${verb} · ${stepCount} tx${stepCount === 1 ? "" : "s"}`}</button>
     </div>
     <p class="plan-hint">Choose up to <strong>${cap}</strong> action${cap === 1 ? "" : "s"}${state.awaiting_roll ? " before rolling" : ""}; one click signs the roll${plannedActions.length ? " and each chosen action" : " only"} as real transactions. Prefer to sign each step yourself? Use the buttons below.</p>`;
 
@@ -908,6 +908,9 @@ $("btnJoin").addEventListener("click", async () => {
     $("setupPanel").style.display = "none";
     $("gamePanel").hidden = false;
     await refreshState();
+    // Collapsing the setup steps leaves the scroll position deep in the
+    // leaderboard; bring the player to the thing they do next.
+    $("gamePanel").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (e) {
     $("btnJoin").disabled = false;
     $("btnJoin").textContent = "Enter the game (retry)";
